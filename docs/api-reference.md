@@ -3987,3 +3987,34 @@ Khi thêm endpoint mới (module mới hoặc tính năng mới trong module cũ
 | 2026-10-06 | `POST /verify-email` trả `AUTH_ACCOUNT_DISABLED` 403 cho tài khoản bị vô hiệu hoá (không kích hoạt lại được). | `internal/modules/auth/application/implement/verify_email.go` |
 | 2026-10-06 | Sửa action audit của `403`: `auth.privilege_denied` → `AUTH_PRIVILEGE_DENIED` cho khớp với các action khác của module. | `internal/modules/auth/domain/constant/audit.go` |
 | 2026-10-05 | Tạo tài liệu, ghi lại toàn bộ endpoint của foundation (2) và module 01 auth (11) | `internal/share/httpserver/routes.go`, `internal/modules/auth/presentation/http/router.go` |
+# Showcase document (`/api/v1`)
+
+The showcase is independent of product sell state. A document contains ordered
+sections, each with elements positioned in normalized percentage coordinates for
+desktop and tablet. Element `effectId` is one of `none`, `fade`, `slide`, `scale`,
+`tilt`, `flip`, `stack`. Text fields have `vi`, optional `en` and `zh` values.
+Artwork elements may carry a separate `backImageUrl` for the Flip effect.
+The document may carry `smoothScroll`. Elements may carry ordered `effectSources`
+for `fan`, `deck`, and `curved`; sections may carry `effectId` plus ordered
+`effectElementIds`. Draft saves accept incomplete effect configuration, while
+publish requires at least two resolvable images for each active multi-image effect.
+
+| Method and path | Auth | Body | Response | Errors |
+|---|---|---|---|---|
+| `GET /showcase` | Public | None | `{data:{document:{sections:[]},version:0}}` | `500 INTERNAL_ERROR` |
+| `GET /showcase/image` | Public | `url` query: HTTPS Cloudinary upload URL belonging to configured cloud | JPEG/PNG/WebP image bytes; cached for one day | `400` invalid URL, `502` image unavailable |
+| `GET /admin/showcase` | ADMIN | None | Same shape, draft version | `401`, `403`, `500` |
+| `PUT /admin/showcase` | ADMIN | `{document:{sections:[]},version:0}` | Updated draft and version | `400 VALIDATION_ERROR`, `409 CONFLICT`, `401`, `403`, `500` |
+| `POST /admin/showcase/publish` | ADMIN | `{version:1}` | Published snapshot and version | `400 VALIDATION_ERROR`, `409 CONFLICT`, `401`, `403`, `500` |
+| `GET /admin/showcase/images` | ADMIN | Query `page` (default 1), `pageSize` (default 30, max 60), optional `search` filename | `{data:{items:[{id,url,originalName,width,height,createdAt}],page,pageSize,total}}` | `401`, `403`, `500` |
+| `POST /admin/showcase/images` | ADMIN | multipart `image` (JPEG/PNG/WebP, max 10 MB) | `{data:{id,url,originalName,width,height,createdAt}}` | `400 VALIDATION_ERROR`, `401`, `403`, `500` |
+| `DELETE /admin/showcase/images/{imageID}` | ADMIN | None | `204 No Content` | `400 VALIDATION_ERROR`, `401`, `403`, `404 NOT_FOUND`, `500` |
+
+Writes use the shared request limit and global rate limit. `version` is the draft
+revision read by the editor; a concurrent save receives `CONFLICT`.
+Published reads never expose draft changes. A fresh installation seeds a Hero
+text section in both snapshots, without sample artwork.
+Uploaded images are reusable library assets. Removing an asset archives only its
+library record; it does not delete the Cloudinary object or invalidate an image
+already referenced by a draft or published document. Migration `00024` imports
+existing Cloudinary URLs from both snapshots into the library.

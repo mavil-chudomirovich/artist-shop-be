@@ -36,6 +36,7 @@ Tài liệu tra cứu:
 | 14 | Wishlist | [14-wishlist.md](modules/14-wishlist.md) | V2.0 | product, user | ⬜ |
 | 15 | Content | [15-content.md](modules/15-content.md) | V2.0 | cross-cutting | ⬜ |
 | 16 | Admin | [16-admin.md](modules/16-admin.md) | V1.2 | tất cả | ✔ `specs/017-admin-dashboard` (dashboard; audit log còn lại) |
+| 17 | Showcase | — | V1.0 | cross-cutting | ✔ `specs/023-showcase` (`frontend-guide.md`) |
 
 > **Thứ tự hiển thị (feature 018).** Danh mục, sản phẩm và variant nay đổi thứ tự bằng
 > **kéo-thả**: mỗi lần lưu gửi **toàn bộ** danh sách định danh theo thứ tự mới tới một trong ba

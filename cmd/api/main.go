@@ -77,6 +77,9 @@ import (
 	productpostgres "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/product/infrastructure/implement/postgres"
 	variantstate "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/product/infrastructure/implement/variantstate"
 	producthttp "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/product/presentation/http"
+	showcaseimplement "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/showcase/application/implement"
+	showcasepostgres "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/showcase/infrastructure/implement/postgres"
+	showcasehttp "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/showcase/presentation/http"
 	userimplement "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/user/application/implement"
 	userappinterface "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/user/application/interface"
 	usermapper "github.com/mavil-chudomirovich/artist-shop-be/internal/modules/user/application/mapper"
@@ -356,6 +359,8 @@ func run() error {
 		Mapper:       productmapper.New(),
 	})
 	productHandler := producthttp.New(productService, productConfig, logger)
+	showcaseRepository := showcasepostgres.Repository{Pool: db.Pool}
+	showcaseHandler := showcasehttp.New(showcaseimplement.Service{Documents: showcaseRepository, Assets: showcaseRepository, Media: userMediaStore}, logger, auditWriter, cfg.Media.CloudName)
 
 	// Module 05 (inventory). One administrator group, /admin/inventory, carries
 	// the administrator role guard. The module depends on module 04 through the
@@ -599,6 +604,8 @@ func run() error {
 			// administrator role guard; its variants are their own sub-resource
 			// (FR-012, FR-015).
 			r.Mount("/products", productHandler.Router(authHooks))
+			r.Mount("/showcase", showcaseHandler.Router())
+			r.Mount("/admin/showcase", showcaseHandler.AdminRouter(authHooks))
 			r.Mount("/admin/products", productHandler.AdminRouter(authHooks))
 			// The inventory administrator surface: one variant's stock and its
 			// manual operations, addressed by variant identifier behind the
